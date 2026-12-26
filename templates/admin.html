@@ -1,0 +1,91 @@
+{% extends "base.html" %}{% block body %}
+<div class="card card-accent">
+  <h2>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    Complaint Summary
+  </h2>
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-top"><span>Total Complaints</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1b4391" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12h8M8 8h8M8 16h5"/></svg>
+      </div>
+      <strong>{{ total_count }}</strong>
+    </div>
+    <div class="stat">
+      <div class="stat-top"><span>Resolution Rate</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d6e4e" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </div>
+      <strong style="color:var(--green)">{{ resolution_rate }}%</strong>
+    </div>
+    {% for k, v in by_status.items() %}
+    <div class="stat">
+      <div class="stat-top"><span>{{ k }}</span></div>
+      <strong>{{ v }}</strong>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="cat-chips">
+    {% for k, v in by_category.items() %}
+    <span class="chip">{{ k }}: <b>{{ v }}</b></span>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="row" style="justify-content:space-between">
+    <h2 style="margin:0">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      All Complaints ({{ rows|length }})
+    </h2>
+    <div class="row no-print">
+      <a class="btn btn-green" href="{{ url_for('export_csv', status=status_filter, category=category_filter) }}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export CSV
+      </a>
+      <button type="button" class="btn-alt" onclick="window.print()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Print Summary
+      </button>
+    </div>
+  </div>
+
+  <form method="get" class="row no-print" style="margin:14px 0">
+    <select name="status">
+      <option value="">All Statuses</option>
+      {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == status_filter }}>{{ s }}</option>{% endfor %}
+    </select>
+    <select name="category">
+      <option value="">All Categories</option>
+      {% for c in categories %}<option value="{{ c }}" {{ 'selected' if c == category_filter }}>{{ c }}</option>{% endfor %}
+    </select>
+    <button>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+      Filter
+    </button>
+    {% if status_filter or category_filter %}<a class="btn btn-alt" href="{{ url_for('admin') }}">Reset</a>{% endif %}
+  </form>
+
+  <div class="wrap"><table>
+    <tr><th>ID</th><th>Student</th><th>Category</th><th>Location</th><th>Details</th><th>Date</th><th>Status</th></tr>
+    {% for r in rows %}
+    <tr>
+      <td><b>#{{ r.id }}</b></td>
+      <td>{{ r.username }}</td>
+      <td><span class="chip">{{ r.category }}</span></td>
+      <td>{{ r.location }}</td>
+      <td>{{ r.description }}</td>
+      <td>{{ r.created }}</td>
+      <td>
+        <span class="badge badge-{{ r.status|lower|replace(' ', '-') }}">{{ r.status }}</span>
+        <form method="post" action="{{ url_for('update', cid=r.id) }}" class="row no-print" style="margin-top:6px">
+          <select name="status">{% for s in statuses %}<option {{ 'selected' if s == r.status }}>{{ s }}</option>{% endfor %}</select>
+          <button>Save</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7">No complaints match the selected filter.</td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+{% endblock %}

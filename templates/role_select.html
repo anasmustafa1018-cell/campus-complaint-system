@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block body %}
+<div class="card card-accent" style="max-width:560px;margin:40px auto;text-align:center">
+  <h1 style="margin-bottom:8px">Select Your Role</h1>
+  <div class="role-grid">
+    <a href="{{ url_for('login', role='student') }}" class="role-card role-student" style="align-items:center;text-align:center">
+      <span class="role-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+      </span>
+      <strong>Student</strong>
+    </a>
+
+    <a href="{{ url_for('login', role='admin') }}" class="role-card role-admin" style="align-items:center;text-align:center">
+      <span class="role-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>
+        </svg>
+      </span>
+      <strong>Administrator</strong>
+    </a>
+  </div>
+</div>
+{% endblock %}

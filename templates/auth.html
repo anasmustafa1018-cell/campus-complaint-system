@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block body %}
+<div class="card card-accent" style="max-width:450px;margin:24px auto">
+  <p style="margin-top:0"><a href="{{ url_for('login') }}" style="color:var(--blue);text-decoration:none;font-weight:600">&larr; Change role</a></p>
+  <h1 style="display:flex;align-items:center;gap:8px">
+    {% if role == "admin" %}
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0d6e4e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    Administrator Log in
+    {% elif register %}
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1b4391" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+    Create student account
+    {% else %}
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1b4391" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+    Student Log in
+    {% endif %}
+  </h1>
+  <form method="post" class="stack">
+    {% if not register and role %}<input type="hidden" name="role" value="{{ role }}">{% endif %}
+    <label>Username</label>
+    <input name="username" placeholder="{{ 'Admin username' if role == 'admin' else 'e.g. FA23/BSE/046' }}" minlength="3" required>
+    <label>Password</label>
+    <input name="password" type="password" placeholder="Minimum 6 characters" minlength="6" required>
+    <button style="margin-top:14px" class="{{ 'btn-green' if role == 'admin' else '' }}">
+      {{ "Create account" if register else "Log in" }}
+    </button>
+  </form>
+  {% if register %}<p style="margin-bottom:0"><a href="{{ url_for('login', role='student') }}">Back to student login</a></p>
+  {% elif role != "admin" %}<p style="margin-bottom:0"><a href="{{ url_for('register') }}">New student? Create an account</a></p>{% endif %}
+</div>
+{% endblock %}
